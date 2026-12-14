@@ -8,56 +8,56 @@ class PlaceStorageService {
 
   final SharedPreferencesAsync _prefs = SharedPreferencesAsync();
 
-  /// Default IIUM campus spots loaded on the very first app launch.
+  /// Default IIUM Gombak campus spots loaded on the very first app launch.
   static final List<Place> _initialPlaces = [
     const Place(
       id: 1,
-      name: 'Kulliyyah Cafe',
-      category: 'Cafes',
-      building: 'Block A',
-      location: 'KICT Ground Floor',
-      rating: 4.5,
-      notes: 'Quick lunch between lectures and iced coffee.',
+      name: 'KICT Student Lounge & Cafe Area',
+      category: 'Study Areas',
+      building: 'KICT',
+      location: 'KICT Complex, Near Gate 2',
+      rating: 4.8,
+      notes: 'Convenient study and discussion spot near KOE and KAED.',
       isFavourite: true,
     ),
     const Place(
       id: 2,
-      name: 'KICT Student Lounge',
+      name: 'IIUM Central Library Quiet Zone',
       category: 'Study Areas',
-      building: 'KICT Main Block',
-      location: 'Level 2',
-      rating: 4.8,
-      notes: 'Quiet discussion tables and power sockets.',
+      building: 'Library',
+      location: 'Main Campus Core, Near Mosque & IRK',
+      rating: 4.7,
+      notes: 'Ideal for quiet revision, assignments, and group research.',
       isFavourite: true,
     ),
     const Place(
       id: 3,
-      name: 'Central Library Quiet Zone',
-      category: 'Study Areas',
-      building: 'Main Library',
-      location: 'Level 3 East Wing',
-      rating: 4.6,
-      notes: 'Best spot for exam revision and thesis drafting.',
-      isFavourite: false,
+      name: 'Sultan Haji Ahmad Shah Mosque Courtyard',
+      category: 'Prayer & Rest',
+      building: 'Mosque',
+      location: 'Central Campus, Between Main Audi & Library',
+      rating: 4.9,
+      notes: 'Peaceful rest and prayer area between classes.',
+      isFavourite: true,
     ),
     const Place(
       id: 4,
-      name: 'Mahallah Courtyard Kopitiam',
+      name: 'Mahallah Salahuddin & Sumayyah Spot',
       category: 'Cafes',
-      building: 'Mahallah Complex',
-      location: 'Central Plaza',
-      rating: 4.0,
-      notes: 'Open late for supper and group catch-ups.',
+      building: 'Mahallah Salahuddin',
+      location: 'Upper Mahallah Zone, Near Female Sport Complex',
+      rating: 4.3,
+      notes: 'Handy food and hangout spot around the mahallahs.',
       isFavourite: false,
     ),
     const Place(
       id: 5,
-      name: 'Sports Complex Badminton Hall',
+      name: 'IIUM Stadium & Sport Complex',
       category: 'Recreation',
-      building: 'Sports Centre',
-      location: 'Court 1–4',
-      rating: 4.2,
-      notes: 'Good evening workout spot after classes.',
+      building: 'Stadium',
+      location: 'East Zone, Near Male Sport Complex & Gate 3',
+      rating: 4.4,
+      notes: 'Great for evening jogging, sports, and recreation.',
       isFavourite: false,
     ),
   ];
@@ -67,7 +67,6 @@ class PlaceStorageService {
     final bool alreadySeeded = await _prefs.getBool(_seededKey) ?? false;
     final String? rawJson = await _prefs.getString(_placesKey);
 
-    // Seed initial data only once when the app is launched for the first time.
     if (!alreadySeeded && rawJson == null) {
       await savePlaces(_initialPlaces);
       await _prefs.setBool(_seededKey, true);

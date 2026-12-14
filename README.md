@@ -128,7 +128,15 @@ const RatingPill(rating: 4.5, compact: true);
 // Standard pill for detail views
 const RatingPill(rating: 4.8);
 ```
+---
 
+## IIUM Gombak Campus Reference
+
+Locations and building options align with the **IIUM Gombak** campus layout:
+
+- **Kulliyyahs & Centres:** KICT, KOE, KAED, EDU, HS, CELPAD, AIKOL, KENMS, IRK
+- **Facilities & Gates:** ICC, Main Audi, Mosque, Library, Admin, OSeM, Clinic, Stadium, Female Sport Complex, Male Sport Complex, Wadi Budi, Workshop, Main Gate, Gate 2, Gate 3
+- **Mahallahs:** Ruqayyah, Maryam, Asiah, Halimah, Aminah, Asma, Hafsa, Salahuddin, Sumayyah, Nusaibah, Safiyyah, Ali, Zubair, Bilal, Siddiq, Faruq, Uthman
 ---
 
 ## Project Structure
@@ -194,5 +202,5 @@ Progress tracked feature-by-feature across commits:
 
 - **Course:** CSCI 4311 – Mobile Application Development (Section 1, Semester 1, 2026/2027)
 - **Institution:** Kulliyyah of Information and Communication Technology (KICT), IIUM
-- **Lecturer:** Mr. Poliyikandiyil Ahammad Ali
+- **Lecturer:** Sir Ahammad Ali Poyilikandiyil
 - **License:** Developed for academic coursework at IIUM.

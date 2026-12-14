@@ -24,6 +24,156 @@ class _AddEditPlaceScreenState extends State<AddEditPlaceScreen> {
     'Prayer & Rest',
     'Other',
   ];
+  static const Map<String, List<String>> _iiumMapZones = <String, List<String>>{
+    'Kulliyyahs & Centres': <String>[
+      'KICT',
+      'KOE',
+      'KAED',
+      'EDU',
+      'HS',
+      'CELPAD',
+      'AIKOL',
+      'KENMS',
+      'IRK',
+    ],
+    'Facilities & Gates': <String>[
+      'ICC',
+      'Main Audi',
+      'Mosque',
+      'Library',
+      'Admin',
+      'OSeM',
+      'Clinic',
+      'Stadium',
+      'Female Sport Complex',
+      'Male Sport Complex',
+      'Wadi Budi',
+      'Workshop',
+      'Main Gate',
+      'Gate 2',
+      'Gate 3',
+    ],
+    'Mahallahs': <String>[
+      'Mahallah Ruqayyah',
+      'Mahallah Maryam',
+      'Mahallah Asiah',
+      'Mahallah Halimah',
+      'Mahallah Aminah',
+      'Mahallah Asma',
+      'Mahallah Hafsa',
+      'Mahallah Salahuddin',
+      'Mahallah Sumayyah',
+      'Mahallah Nusaibah',
+      'Mahallah Safiyyah',
+      'Mahallah Ali',
+      'Mahallah Zubair',
+      'Mahallah Bilal',
+      'Mahallah Siddiq',
+      'Mahallah Faruq',
+      'Mahallah Uthman',
+    ],
+  };
+  Future<void> _showBuildingPicker() async {
+    String filter = '';
+
+    final String? picked = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (BuildContext sheetContext) {
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setSheetState) {
+            final String query = filter.trim().toLowerCase();
+
+            return DraggableScrollableSheet(
+              initialChildSize: 0.75,
+              minChildSize: 0.5,
+              maxChildSize: 0.9,
+              expand: false,
+              builder: (BuildContext context, ScrollController scrollController) {
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Text(
+                        'Select IIUM Gombak Building',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        autofocus: true,
+                        decoration: const InputDecoration(
+                          hintText: 'Search Kulliyyah, Mahallah, or Gate...',
+                          prefixIcon: Icon(Icons.search),
+                          border: OutlineInputBorder(),
+                        ),
+                        onChanged: (String value) {
+                          setSheetState(() => filter = value);
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      Expanded(
+                        child: ListView(
+                          controller: scrollController,
+                          children: _iiumMapZones.entries.expand((entry) {
+                            final List<String> matches = entry.value
+                                .where(
+                                  (String item) =>
+                                      query.isEmpty ||
+                                      item.toLowerCase().contains(query),
+                                )
+                                .toList();
+                            if (matches.isEmpty) {
+                              return const <Widget>[];
+                            }
+                            return <Widget>[
+                              Padding(
+                                padding: const EdgeInsets.only(top: 12, bottom: 4),
+                                child: Text(
+                                  entry.key,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .labelLarge
+                                      ?.copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                ),
+                              ),
+                              ...matches.map(
+                                (String building) => ListTile(
+                                  dense: true,
+                                  leading: const Icon(Icons.location_city_outlined),
+                                  title: Text(building),
+                                  onTap: () =>
+                                      Navigator.of(sheetContext).pop(building),
+                                ),
+                              ),
+                            ];
+                          }).toList(),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+
+    if (picked != null) {
+      setState(() {
+        _buildingController.text = picked;
+      });
+    }
+  }
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
@@ -181,11 +331,16 @@ class _AddEditPlaceScreenState extends State<AddEditPlaceScreen> {
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _buildingController,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: 'Building *',
-                    hintText: 'e.g., Block A',
-                    prefixIcon: Icon(Icons.apartment_outlined),
-                    border: OutlineInputBorder(),
+                    hintText: 'Type or pick from IIUM Gombak map',
+                    prefixIcon: const Icon(Icons.apartment_outlined),
+                    suffixIcon: IconButton(
+                      tooltip: 'Pick from IIUM Map',
+                      icon: const Icon(Icons.map_outlined),
+                      onPressed: _showBuildingPicker,
+                    ),
+                    border: const OutlineInputBorder(),
                   ),
                   textInputAction: TextInputAction.next,
                   validator: _validateBuilding,
