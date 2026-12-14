@@ -3,7 +3,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)
 ![Course](https://img.shields.io/badge/CSCI_4311-Mobile_App_Dev-teal)
-![Build Status](https://img.shields.io/badge/Stage-Feature_1_Storage-success)
+![Build Status](https://img.shields.io/badge/Stage-Feature_2_RatingPill-success)
 
 **Campus Places** is a Flutter mobile application built for International Islamic University Malaysia (IIUM) students to discover, rate, and organize essential campus spots—from cafes and study lounges to recreation halls—with offline local persistence. No more forgetting which building has power sockets or late-night food; everything stays saved right on your phone.
 
@@ -12,6 +12,12 @@
 > | Initial Seeded List | After Tapping "Test Save" & Restart |
 > | :---: | :---: |
 > | <img src="screenshots/feature1/storage_check_initial.jpg" width="220" alt="Initial seeded campus places list" /> | <img src="screenshots/feature1/storage_check_after_save.jpg" width="220" alt="Persisted test spots after saving and restarting" /> |
+>
+> **Feature 2 Preview (Reusable `RatingPill` Widget):**
+>
+> | Standard & Compact `RatingPill` Sizes |
+> | :---: |
+> | <img src="screenshots/feature2/rating_pill_preview.jpg" width="240" alt="RatingPill widget in standard and compact sizes on Poco device" /> |
 
 ---
 
@@ -20,7 +26,7 @@
 - [Architecture & Data Flow](#architecture--data-flow)
 - [Prerequisites](#prerequisites)
 - [Installation & Running](#installation--running)
-- [Core Model & Storage Usage](#core-model--storage-usage)
+- [Core Model, Storage & Widget Usage](#core-model-storage--widget-usage)
 - [Project Structure](#project-structure)
 - [Features & Rubric Checklist](#features--rubric-checklist)
 - [Team Contributions](#team-contributions)
@@ -35,6 +41,7 @@ The app separates data models, local storage persistence, reusable widgets, and 
 ```mermaid
 flowchart LR
     UI[Flutter UI Screens] -->|Load / Save List<Place>| SVC[PlaceStorageService]
+    UI -->|Renders Rating| WID[RatingPill Widget]
     SVC -->|encodeList / decodeList| MDL[Place Model JSON]
     MDL <-->|JSON String| PREFS[(SharedPreferencesAsync)]
 ```
@@ -45,10 +52,10 @@ flowchart LR
 
 Before running this project locally, ensure you have:
 
-* **Flutter SDK:** `3.24.0` or higher (`flutter --version`)
-* **Dart SDK:** `3.5.0` or higher
-* **IDE:** VS Code (with Flutter & Dart extensions) or Android Studio
-* **Target Device:** Android Emulator or a physical Android phone (tested via Wireless Debugging on Poco)
+- **Flutter SDK:** `3.24.0` or higher (`flutter --version`)
+- **Dart SDK:** `3.5.0` or higher
+- **IDE:** VS Code (with Flutter & Dart extensions) or Android Studio
+- **Target Device:** Android Emulator or a physical Android phone (tested via Wireless Debugging on Poco)
 
 ---
 
@@ -56,7 +63,7 @@ Before running this project locally, ensure you have:
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/manioool/campus_places.git
+   git clone [https://github.com/manioool/campus_places.git](https://github.com/manioool/campus_places.git)
    cd campus_places
    ```
 
@@ -77,12 +84,12 @@ Before running this project locally, ensure you have:
 
 ---
 
-## Core Model & Storage Usage
+## Core Model, Storage & Widget Usage
 
+### 1. Model & Local Persistence
 All campus locations are represented by the immutable `Place` model (`lib/models/place.dart`) and persisted locally via `PlaceStorageService` (`lib/services/place_storage_service.dart`):
 
 ```dart
-// Creating a campus spot and persisting it across app restarts
 final storage = PlaceStorageService();
 final places = await storage.loadPlaces();
 
@@ -100,6 +107,17 @@ const spot = Place(
 await storage.savePlaces([...places, spot]);
 ```
 
+### 2. Reusable `RatingPill` Widget
+Use `RatingPill` (`lib/widgets/rating_pill.dart`) across screens—compact in list tiles and standard-sized in detail headers:
+
+```dart
+// Compact pill for list rows
+const RatingPill(rating: 4.5, compact: true);
+
+// Standard pill for detail views
+const RatingPill(rating: 4.8);
+```
+
 ---
 
 ## Project Structure
@@ -107,13 +125,18 @@ await storage.savePlaces([...places, spot]);
 ```text
 campus_places/
 ├── lib/
-│   ├── main.dart                         # App entry point & current Feature 1 storage check
+│   ├── main.dart                         # Lightweight app entry point
 │   ├── models/
 │   │   └── place.dart                    # Place data model + JSON encode/decode helpers
 │   ├── services/
 │   │   └── place_storage_service.dart    # SharedPreferencesAsync persistence & initial seeding
-│   ├── widgets/                          # [Upcoming] Reusable UI components (RatingPill)
+│   ├── widgets/
+│   │   ├── rating_pill.dart              # Reusable star rating badge widget
+│   │   └── rating_pill_preview.dart      # Temporary preview screen for Feature 2
 │   └── screens/                          # [Upcoming] Home, PlaceList, PlaceDetail, AddEdit screens
+├── screenshots/
+│   ├── feature1/                         # Feature 1 storage verification screenshots
+│   └── feature2/                         # Feature 2 RatingPill preview screenshot
 ├── pubspec.yaml                          # Project metadata & shared_preferences dependency
 └── README.md                             # Project documentation & progress tracker
 ```
@@ -131,7 +154,7 @@ Progress tracked feature-by-feature across commits:
 - [x] **Persistent Storage:** Data survives full app stop and restart using `shared_preferences`
 - [ ] **Real-Time Search & Category Filter:** Instant filtering by place name, building, notes, and category
 - [ ] **Form Validation:** Multi-rule input validation on Add/Edit Place form
-- [ ] **Reusable Custom Widget:** `RatingPill` widget shared across list and detail views
+- [x] **Reusable Custom Widget:** `RatingPill` widget shared across list and detail views
 
 ### Chosen Extensions (Group of 4 — 3 Extensions)
 - [ ] **E1 — Favourites + Filter:** Toggle favourites on places and filter saved spots
@@ -155,7 +178,7 @@ Progress tracked feature-by-feature across commits:
 
 ## Course & Academic Info
 
-* **Course:** CSCI 4311 – Mobile Application Development (Section 1, Semester 1, 2026/2027)
-* **Institution:** Kulliyyah of Information and Communication Technology (KICT), IIUM
-* **Lecturer:** Mr. Poliyikandiyil Ahammad Ali
-* **License:** Developed for academic coursework at IIUM.
+- **Course:** CSCI 4311 – Mobile Application Development (Section 1, Semester 1, 2026/2027)
+- **Institution:** Kulliyyah of Information and Communication Technology (KICT), IIUM
+- **Lecturer:** Mr. Poliyikandiyil Ahammad Ali
+- **License:** Developed for academic coursework at IIUM.
