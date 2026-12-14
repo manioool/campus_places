@@ -3,7 +3,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)
 ![Course](https://img.shields.io/badge/CSCI_4311-Mobile_App_Dev-teal)
-![Build Status](https://img.shields.io/badge/Stage-Feature_2_RatingPill-success)
+![Build Status](https://img.shields.io/badge/Stage-Feature_3_AddEditForm-success)
 
 **Campus Places** is a Flutter mobile application built for International Islamic University Malaysia (IIUM) students to discover, rate, and organize essential campus spots—from cafes and study lounges to recreation halls—with offline local persistence. No more forgetting which building has power sockets or late-night food; everything stays saved right on your phone.
 
@@ -18,6 +18,16 @@
 > | Standard & Compact `RatingPill` Sizes |
 > | :---: |
 > | <img src="screenshots/feature2/rating_pill_preview.jpg" width="240" alt="RatingPill widget in standard and compact sizes on Poco device" /> |
+>
+> **Feature 3 Preview (Add / Edit Place Form & Validation):**
+>
+> | Add Place Form | Edit Place Form |
+> | :---: | :---: |
+> | <img src="screenshots/feature3/add_place_form.jpg" width="210" alt="Empty Add Place form on Poco device" /> | <img src="screenshots/feature3/edit_place_form.jpg" width="210" alt="Edit Place form pre-filled with Kulliyyah Cafe" /> |
+>
+> | Validation Errors & Snackbar | Feature 3 Preview List |
+> | :---: | :---: |
+> | <img src="screenshots/feature3/form_validation_error.jpg" width="210" alt="Form validation errors shown on required fields when saving empty" /> | <img src="screenshots/feature3/add_edit_preview_list.jpg" width="210" alt="Feature 3 preview screen with Add Place button" /> |
 
 ---
 
@@ -42,6 +52,7 @@ The app separates data models, local storage persistence, reusable widgets, and 
 flowchart LR
     UI[Flutter UI Screens] -->|Load / Save List<Place>| SVC[PlaceStorageService]
     UI -->|Renders Rating| WID[RatingPill Widget]
+    UI -->|Validates & Returns Place| FRM[AddEditPlaceScreen]
     SVC -->|encodeList / decodeList| MDL[Place Model JSON]
     MDL <-->|JSON String| PREFS[(SharedPreferencesAsync)]
 ```
@@ -132,11 +143,14 @@ campus_places/
 │   │   └── place_storage_service.dart    # SharedPreferencesAsync persistence & initial seeding
 │   ├── widgets/
 │   │   ├── rating_pill.dart              # Reusable star rating badge widget
-│   │   └── rating_pill_preview.dart      # Temporary preview screen for Feature 2
-│   └── screens/                          # [Upcoming] Home, PlaceList, PlaceDetail, AddEdit screens
+│   │   └── rating_pill_preview.dart      # Preview screen for Feature 2
+│   └── screens/
+│       ├── add_edit_place_screen.dart    # Add/Edit form with multi-rule validation
+│       └── add_edit_place_preview.dart   # Preview screen for Feature 3
 ├── screenshots/
 │   ├── feature1/                         # Feature 1 storage verification screenshots
-│   └── feature2/                         # Feature 2 RatingPill preview screenshot
+│   ├── feature2/                         # Feature 2 RatingPill preview screenshot
+│   └── feature3/                         # Feature 3 Add/Edit form & validation screenshots
 ├── pubspec.yaml                          # Project metadata & shared_preferences dependency
 └── README.md                             # Project documentation & progress tracker
 ```
@@ -153,7 +167,7 @@ Progress tracked feature-by-feature across commits:
 - [ ] **Full CRUD:** Create, Read (grouped list & detail view), Update, and Delete with confirmation dialog
 - [x] **Persistent Storage:** Data survives full app stop and restart using `shared_preferences`
 - [ ] **Real-Time Search & Category Filter:** Instant filtering by place name, building, notes, and category
-- [ ] **Form Validation:** Multi-rule input validation on Add/Edit Place form
+- [x] **Form Validation:** Multi-rule input validation on Add/Edit Place form
 - [x] **Reusable Custom Widget:** `RatingPill` widget shared across list and detail views
 
 ### Chosen Extensions (Group of 4 — 3 Extensions)

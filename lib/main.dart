@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'widgets/rating_pill_preview.dart';
+import 'screens/add_edit_place_preview.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,7 +18,7 @@ class CampusPlacesApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
         useMaterial3: true,
       ),
-      home: const RatingPillPreviewScreen(),
+      home: const AddEditPlacePreviewScreen(),
     );
   }
 }
