@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'screens/place_list_preview.dart';
+import 'screens/main_shell_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,7 +18,7 @@ class CampusPlacesApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
         useMaterial3: true,
       ),
-      home: const PlaceListPreviewScreen(),
+      home: const MainShellScreen(),
     );
   }
 }

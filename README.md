@@ -3,7 +3,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)
 ![Course](https://img.shields.io/badge/CSCI_4311-Mobile_App_Dev-teal)
-![Build Status](https://img.shields.io/badge/Stage-Feature_5_PlaceList-success)
+![Build Status](https://img.shields.io/badge/Stage-Feature_6_Complete-success)
 
 **Campus Places** is a Flutter mobile application built for International Islamic University Malaysia (IIUM) students to discover, rate, and organize essential campus spots—from cafes and study lounges to recreation halls—with offline local persistence. No more forgetting which building has power sockets or late-night food; everything stays saved right on your phone.
 
@@ -44,6 +44,12 @@
 > | Favourites Filter Active | Sort Menu (Rating / A–Z) |
 > | :---: | :---: |
 > | <img src="screenshots/feature5/place_list_favourites.jpg" width="210" alt="Favourite Places filtered using the Favourites chip" /> | <img src="screenshots/feature5/place_list_sort_menu.jpg" width="210" alt="Sort popup menu showing Highest Rating and Alphabetical options" /> |
+>
+> **Feature 6 Preview (Home Dashboard, Stats Card & About Screen):**
+>
+> | Home Screen & Stats Card | About Screen & Team Info |
+> | :---: | :---: |
+> | <img src="screenshots/feature6/home_screen_stats.jpg" width="210" alt="Home screen with quick search, Browse All Places, Favourites, and live Campus Places Summary stats card" /> | <img src="screenshots/feature6/about_screen.jpg" width="210" alt="About Campus Places screen displaying course info and Group Emulator members" /> |
 
 ---
 
@@ -67,11 +73,13 @@ The app separates data models, local storage persistence, reusable widgets, and 
 
 ```mermaid
 flowchart LR
-    UI[Flutter UI Screens] -->|Load / Save List<Place>| SVC[PlaceStorageService]
-    UI -->|Renders Rating| WID[RatingPill Widget]
-    UI -->|Validates & Returns Place| FRM[AddEditPlaceScreen]
-    UI -->|View / Favourite / Delete| DTL[PlaceDetailScreen]
-    UI -->|Group / Search / Filter / Sort| LST[PlaceListScreen]
+    SHL[MainShellScreen] --> HOM[HomeScreen + Stats Card]
+    SHL --> LST[PlaceListScreen]
+    SHL --> DTL[PlaceDetailScreen]
+    SHL --> FRM[AddEditPlaceScreen]
+    SHL --> ABT[AboutScreen]
+    LST & DTL -->|Renders Rating| WID[RatingPill Widget]
+    SHL -->|Load / Save List<Place>| SVC[PlaceStorageService]
     SVC -->|encodeList / decodeList| MDL[Place Model JSON]
     MDL <-->|JSON String| PREFS[(SharedPreferencesAsync)]
 ```
@@ -194,6 +202,17 @@ PlaceListScreen(
 );
 ```
 
+### 6. Home Dashboard & Multi-Screen Navigation Shell
+`MainShellScreen` (`lib/screens/main_shell_screen.dart`) coordinates persistent state across `HomeScreen`, `PlaceListScreen`, `PlaceDetailScreen`, `AddEditPlaceScreen`, and `AboutScreen` via `NavigationBar` and `Navigator`:
+
+```dart
+HomeScreen(
+  places: _places,
+  onNavigateToList: _navigateToList,
+  onAddPlace: _openAddPlace,
+);
+```
+
 ---
 
 ## Project Structure
@@ -201,7 +220,7 @@ PlaceListScreen(
 ```text
 campus_places/
 ├── lib/
-│   ├── main.dart                         # Lightweight app entry point
+│   ├── main.dart                         # Lightweight app entry point launching MainShellScreen
 │   ├── models/
 │   │   └── place.dart                    # Place data model + JSON encode/decode helpers
 │   ├── services/
@@ -210,18 +229,22 @@ campus_places/
 │   │   ├── rating_pill.dart              # Reusable star rating badge widget
 │   │   └── rating_pill_preview.dart      # Preview screen for Feature 2
 │   └── screens/
-│       ├── add_edit_place_screen.dart    # Add/Edit form with IIUM map picker & validation
-│       ├── add_edit_place_preview.dart   # Preview screen for Feature 3
+│       ├── main_shell_screen.dart        # Root NavigationBar & persistent state coordinator
+│       ├── home_screen.dart              # Home search, quick actions & live stats card (E3)
+│       ├── about_screen.dart             # App & Group Emulator team information screen
+│       ├── place_list_screen.dart        # Grouped list with search, filter, sort & CRUD
+│       ├── place_list_preview.dart       # Preview screen for Feature 5
 │       ├── place_detail_screen.dart      # Detail view with favourite toggle, edit & delete dialog
 │       ├── place_detail_preview.dart     # Preview screen for Feature 4
-│       ├── place_list_screen.dart        # Grouped list with search, filter, sort & CRUD
-│       └── place_list_preview.dart       # Preview screen for Feature 5
+│       ├── add_edit_place_screen.dart    # Add/Edit form with IIUM map picker & validation
+│       └── add_edit_place_preview.dart   # Preview screen for Feature 3
 ├── screenshots/
 │   ├── feature1/                         # Feature 1 storage verification screenshots
 │   ├── feature2/                         # Feature 2 RatingPill preview screenshot
 │   ├── feature3/                         # Feature 3 Add/Edit form & validation screenshots
 │   ├── feature4/                         # Feature 4 Place Detail & delete dialog screenshots
-│   └── feature5/                         # Feature 5 grouped list, search, filter & sort screenshots
+│   ├── feature5/                         # Feature 5 grouped list, search, filter & sort screenshots
+│   └── feature6/                         # Feature 6 Home stats card & About screen screenshots
 ├── pubspec.yaml                          # Project metadata & shared_preferences dependency
 └── README.md                             # Project documentation & progress tracker
 ```
@@ -233,7 +256,7 @@ campus_places/
 Progress tracked feature-by-feature across commits:
 
 ### Core Specification
-- [ ] **Four-Screen Navigation:** Home, Place List, Place Detail, Add/Edit Form, and About connected via `NavigationBar` and `Navigator`
+- [x] **Four-Screen Navigation:** Home, Place List, Place Detail, Add/Edit Form, and About connected via `NavigationBar` and `Navigator`
 - [x] **Data Model & State:** `Place` model with 8 fields (`id`, `name`, `category`, `building`, `location`, `rating`, `notes`, `isFavourite`)
 - [x] **Full CRUD:** Create, Read (grouped list & detail view), Update, and Delete with confirmation dialog
 - [x] **Persistent Storage:** Data survives full app stop and restart using `shared_preferences`
@@ -244,7 +267,7 @@ Progress tracked feature-by-feature across commits:
 ### Chosen Extensions (Group of 4 — 3 Extensions)
 - [x] **E1 — Favourites + Filter:** Toggle favourites on places (`PlaceDetailScreen`) and filter saved spots
 - [x] **E2 — Sort Menu:** Sort campus places by highest rating or alphabetically (A–Z)
-- [ ] **E3 — Stats Card:** Live summary counter of total saved places and favourites on Home screen
+- [x] **E3 — Stats Card:** Live summary counter of total saved places and favourites on Home screen
 
 ---
 
