@@ -220,33 +220,29 @@ HomeScreen(
 ```text
 campus_places/
 ├── lib/
-│   ├── main.dart                         # Lightweight app entry point launching MainShellScreen
+│   ├── main.dart    # Entry point launching MainShellScreen
 │   ├── models/
-│   │   └── place.dart                    # Place data model + JSON encode/decode helpers
+│   │   └── place.dart    # Place model & JSON helpers
 │   ├── services/
-│   │   └── place_storage_service.dart    # SharedPreferencesAsync persistence & IIUM seed data
+│   │   └── place_storage_service.dart    # Local persistence & seed data
 │   ├── widgets/
-│   │   ├── rating_pill.dart              # Reusable star rating badge widget
-│   │   └── rating_pill_preview.dart      # Preview screen for Feature 2
+│   │   └── rating_pill.dart    # Reusable star rating badge
 │   └── screens/
-│       ├── main_shell_screen.dart        # Root NavigationBar & persistent state coordinator
-│       ├── home_screen.dart              # Home search, quick actions & live stats card (E3)
-│       ├── about_screen.dart             # App & Group Emulator team information screen
-│       ├── place_list_screen.dart        # Grouped list with search, filter, sort & CRUD
-│       ├── place_list_preview.dart       # Preview screen for Feature 5
-│       ├── place_detail_screen.dart      # Detail view with favourite toggle, edit & delete dialog
-│       ├── place_detail_preview.dart     # Preview screen for Feature 4
-│       ├── add_edit_place_screen.dart    # Add/Edit form with IIUM map picker & validation
-│       └── add_edit_place_preview.dart   # Preview screen for Feature 3
+│       ├── main_shell_screen.dart    # NavigationBar & state coordinator
+│       ├── home_screen.dart    # Search, quick actions & stats card
+│       ├── about_screen.dart    # App & Group Emulator info
+│       ├── place_list_screen.dart    # Grouped list, filter & sort
+│       ├── place_detail_screen.dart    # Detail view, favourite & delete
+│       └── add_edit_place_screen.dart    # Add/Edit form & validation
 ├── screenshots/
-│   ├── feature1/                         # Feature 1 storage verification screenshots
-│   ├── feature2/                         # Feature 2 RatingPill preview screenshot
-│   ├── feature3/                         # Feature 3 Add/Edit form & validation screenshots
-│   ├── feature4/                         # Feature 4 Place Detail & delete dialog screenshots
-│   ├── feature5/                         # Feature 5 grouped list, search, filter & sort screenshots
-│   └── feature6/                         # Feature 6 Home stats card & About screen screenshots
-├── pubspec.yaml                          # Project metadata & shared_preferences dependency
-└── README.md                             # Project documentation & progress tracker
+│   ├── feature1/    # Storage persistence screenshots
+│   ├── feature2/    # RatingPill preview screenshot
+│   ├── feature3/    # Add/Edit form screenshots
+│   ├── feature4/    # Place Detail & delete screenshots
+│   ├── feature5/    # Grouped list, search & sort screenshots
+│   └── feature6/    # Home stats card & About screenshots
+├── pubspec.yaml    # Dependencies (shared_preferences)
+└── README.md    # Project documentation & progress
 ```
 
 ---
