@@ -3,7 +3,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)
 ![Course](https://img.shields.io/badge/CSCI_4311-Mobile_App_Dev-teal)
-![Build Status](https://img.shields.io/badge/Stage-Feature_4_PlaceDetail-success)
+![Build Status](https://img.shields.io/badge/Stage-Feature_5_PlaceList-success)
 
 **Campus Places** is a Flutter mobile application built for International Islamic University Malaysia (IIUM) students to discover, rate, and organize essential campus spots—from cafes and study lounges to recreation halls—with offline local persistence. No more forgetting which building has power sockets or late-night food; everything stays saved right on your phone.
 
@@ -34,6 +34,16 @@
 > | Feature 4 Preview List | Place Detail View | Delete Confirmation Dialog |
 > | :---: | :---: | :---: |
 > | <img src="screenshots/feature4/place_detail_preview_list.jpg" width="195" alt="Feature 4 preview list of IIUM Gombak campus spots" /> | <img src="screenshots/feature4/place_detail_view.jpg" width="195" alt="Place Detail screen showing building, location, notes, RatingPill, and Favourite toggle" /> | <img src="screenshots/feature4/delete_confirm_dialog.jpg" width="195" alt="AlertDialog confirming place deletion" /> |
+>
+> **Feature 5 Preview (Grouped Place List, Search, Filter & Sort):**
+>
+> | Grouped by Category | Real-Time Search (`KICT`) |
+> | :---: | :---: |
+> | <img src="screenshots/feature5/place_list_grouped.jpg" width="210" alt="All Places grouped by category with compact RatingPill badges" /> | <img src="screenshots/feature5/place_list_search.jpg" width="210" alt="Real-time search filtering results for KICT" /> |
+>
+> | Favourites Filter Active | Sort Menu (Rating / A–Z) |
+> | :---: | :---: |
+> | <img src="screenshots/feature5/place_list_favourites.jpg" width="210" alt="Favourite Places filtered using the Favourites chip" /> | <img src="screenshots/feature5/place_list_sort_menu.jpg" width="210" alt="Sort popup menu showing Highest Rating and Alphabetical options" /> |
 
 ---
 
@@ -61,6 +71,7 @@ flowchart LR
     UI -->|Renders Rating| WID[RatingPill Widget]
     UI -->|Validates & Returns Place| FRM[AddEditPlaceScreen]
     UI -->|View / Favourite / Delete| DTL[PlaceDetailScreen]
+    UI -->|Group / Search / Filter / Sort| LST[PlaceListScreen]
     SVC -->|encodeList / decodeList| MDL[Place Model JSON]
     MDL <-->|JSON String| PREFS[(SharedPreferencesAsync)]
 ```
@@ -92,7 +103,7 @@ Before running this project locally, ensure you have:
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/manioool/campus_places.git](https://github.com/manioool/campus_places.git)
+   git clone https://github.com/manioool/campus_places.git
    cd campus_places
    ```
 
@@ -170,6 +181,19 @@ PlaceDetailScreen(
 );
 ```
 
+### 5. Grouped Place List, Search, Filter & Sort
+`PlaceListScreen` (`lib/screens/place_list_screen.dart`) groups places by category, filters in real time by search query, category chips, or favourites, and sorts by rating or name:
+
+```dart
+PlaceListScreen(
+  places: places,
+  onAddPlace: _addPlace,
+  onOpenDetail: _openDetail,
+  onEditPlace: _editPlace,
+  onDeletePlace: _deletePlace,
+);
+```
+
 ---
 
 ## Project Structure
@@ -189,12 +213,15 @@ campus_places/
 │       ├── add_edit_place_screen.dart    # Add/Edit form with IIUM map picker & validation
 │       ├── add_edit_place_preview.dart   # Preview screen for Feature 3
 │       ├── place_detail_screen.dart      # Detail view with favourite toggle, edit & delete dialog
-│       └── place_detail_preview.dart     # Preview screen for Feature 4
+│       ├── place_detail_preview.dart     # Preview screen for Feature 4
+│       ├── place_list_screen.dart        # Grouped list with search, filter, sort & CRUD
+│       └── place_list_preview.dart       # Preview screen for Feature 5
 ├── screenshots/
 │   ├── feature1/                         # Feature 1 storage verification screenshots
 │   ├── feature2/                         # Feature 2 RatingPill preview screenshot
 │   ├── feature3/                         # Feature 3 Add/Edit form & validation screenshots
-│   └── feature4/                         # Feature 4 Place Detail & delete dialog screenshots
+│   ├── feature4/                         # Feature 4 Place Detail & delete dialog screenshots
+│   └── feature5/                         # Feature 5 grouped list, search, filter & sort screenshots
 ├── pubspec.yaml                          # Project metadata & shared_preferences dependency
 └── README.md                             # Project documentation & progress tracker
 ```
@@ -208,15 +235,15 @@ Progress tracked feature-by-feature across commits:
 ### Core Specification
 - [ ] **Four-Screen Navigation:** Home, Place List, Place Detail, Add/Edit Form, and About connected via `NavigationBar` and `Navigator`
 - [x] **Data Model & State:** `Place` model with 8 fields (`id`, `name`, `category`, `building`, `location`, `rating`, `notes`, `isFavourite`)
-- [x] **Full CRUD:** Create, Read (detail view), Update, and Delete with confirmation dialog
+- [x] **Full CRUD:** Create, Read (grouped list & detail view), Update, and Delete with confirmation dialog
 - [x] **Persistent Storage:** Data survives full app stop and restart using `shared_preferences`
-- [ ] **Real-Time Search & Category Filter:** Instant filtering by place name, building, notes, and category
+- [x] **Real-Time Search & Category Filter:** Instant filtering by place name, building, notes, and category
 - [x] **Form Validation:** Multi-rule input validation on Add/Edit Place form
 - [x] **Reusable Custom Widget:** `RatingPill` widget shared across list and detail views
 
 ### Chosen Extensions (Group of 4 — 3 Extensions)
 - [x] **E1 — Favourites + Filter:** Toggle favourites on places (`PlaceDetailScreen`) and filter saved spots
-- [ ] **E2 — Sort Menu:** Sort campus places by highest rating or alphabetically (A–Z)
+- [x] **E2 — Sort Menu:** Sort campus places by highest rating or alphabetically (A–Z)
 - [ ] **E3 — Stats Card:** Live summary counter of total saved places and favourites on Home screen
 
 ---
