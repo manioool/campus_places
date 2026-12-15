@@ -3,7 +3,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)
 ![Course](https://img.shields.io/badge/CSCI_4311-Mobile_App_Dev-teal)
-![Build Status](https://img.shields.io/badge/Stage-Feature_3_AddEditForm-success)
+![Build Status](https://img.shields.io/badge/Stage-Feature_4_PlaceDetail-success)
 
 **Campus Places** is a Flutter mobile application built for International Islamic University Malaysia (IIUM) students to discover, rate, and organize essential campus spots—from cafes and study lounges to recreation halls—with offline local persistence. No more forgetting which building has power sockets or late-night food; everything stays saved right on your phone.
 
@@ -11,13 +11,13 @@
 >
 > | Initial Seeded List | After Tapping "Test Save" & Restart |
 > | :---: | :---: |
-> | <img src="screenshots/feature1/storage_check_initial.jpg" width="220" alt="Initial seeded campus places list" /> | <img src="screenshots/feature1/storage_check_after_save.jpg" width="220" alt="Persisted test spots after saving and restarting" /> |
+> | <img src="screenshots/feature1/storage_check_initial.jpg" width="210" alt="Initial seeded campus places list" /> | <img src="screenshots/feature1/storage_check_after_save.jpg" width="210" alt="Persisted test spots after saving and restarting" /> |
 >
 > **Feature 2 Preview (Reusable `RatingPill` Widget):**
 >
 > | Standard & Compact `RatingPill` Sizes |
 > | :---: |
-> | <img src="screenshots/feature2/rating_pill_preview.jpg" width="240" alt="RatingPill widget in standard and compact sizes on Poco device" /> |
+> | <img src="screenshots/feature2/rating_pill_preview.jpg" width="220" alt="RatingPill widget in standard and compact sizes on Poco device" /> |
 >
 > **Feature 3 Preview (Add / Edit Place Form & Validation):**
 >
@@ -28,12 +28,19 @@
 > | Validation Errors & Snackbar | Feature 3 Preview List |
 > | :---: | :---: |
 > | <img src="screenshots/feature3/form_validation_error.jpg" width="210" alt="Form validation errors shown on required fields when saving empty" /> | <img src="screenshots/feature3/add_edit_preview_list.jpg" width="210" alt="Feature 3 preview screen with Add Place button" /> |
+>
+> **Feature 4 Preview (Place Detail & Delete Confirmation):**
+>
+> | Feature 4 Preview List | Place Detail View | Delete Confirmation Dialog |
+> | :---: | :---: | :---: |
+> | <img src="screenshots/feature4/place_detail_preview_list.jpg" width="195" alt="Feature 4 preview list of IIUM Gombak campus spots" /> | <img src="screenshots/feature4/place_detail_view.jpg" width="195" alt="Place Detail screen showing building, location, notes, RatingPill, and Favourite toggle" /> | <img src="screenshots/feature4/delete_confirm_dialog.jpg" width="195" alt="AlertDialog confirming place deletion" /> |
 
 ---
 
 ## Table of Contents
 
 - [Architecture & Data Flow](#architecture--data-flow)
+- [IIUM Gombak Campus Reference](#iium-gombak-campus-reference)
 - [Prerequisites](#prerequisites)
 - [Installation & Running](#installation--running)
 - [Core Model, Storage & Widget Usage](#core-model-storage--widget-usage)
@@ -53,9 +60,20 @@ flowchart LR
     UI[Flutter UI Screens] -->|Load / Save List<Place>| SVC[PlaceStorageService]
     UI -->|Renders Rating| WID[RatingPill Widget]
     UI -->|Validates & Returns Place| FRM[AddEditPlaceScreen]
+    UI -->|View / Favourite / Delete| DTL[PlaceDetailScreen]
     SVC -->|encodeList / decodeList| MDL[Place Model JSON]
     MDL <-->|JSON String| PREFS[(SharedPreferencesAsync)]
 ```
+
+---
+
+## IIUM Gombak Campus Reference
+
+Locations and the searchable building picker align with the **IIUM Gombak** campus layout:
+
+- **Kulliyyahs:** KICT, KOE, KAED, EDU, HS, CELPAD, AIKOL, KENMS, IRK
+- **Facilities & Gates:** ICC, Main Audi, Mosque, Library, Admin, OSeM, Clinic, Stadium, Female Sport Complex, Male Sport Complex, Wadi Budi, Workshop, Main Gate, Gate 2, Gate 3
+- **Mahallahs:** Ruqayyah, Maryam, Asiah, Halimah, Aminah, Asma, Hafsa, Salahuddin, Sumayyah, Nusaibah, Safiyyah, Ali, Zubair, Bilal, Siddiq, Faruq, Uthman
 
 ---
 
@@ -106,12 +124,12 @@ final places = await storage.loadPlaces();
 
 const spot = Place(
   id: 1,
-  name: 'Kulliyyah Cafe',
-  category: 'Cafes',
-  building: 'Block A',
-  location: 'KICT Ground Floor',
-  rating: 4.5,
-  notes: 'Quick lunch between lectures and iced coffee.',
+  name: 'KICT Student Lounge & Cafe Area',
+  category: 'Study Areas',
+  building: 'KICT',
+  location: 'KICT Complex, Near Gate 2',
+  rating: 4.8,
+  notes: 'Convenient study and discussion spot near KOE and KAED.',
   isFavourite: true,
 );
 
@@ -128,15 +146,30 @@ const RatingPill(rating: 4.5, compact: true);
 // Standard pill for detail views
 const RatingPill(rating: 4.8);
 ```
----
 
-## IIUM Gombak Campus Reference
+### 3. Add / Edit Form & Validation
+`AddEditPlaceScreen` (`lib/screens/add_edit_place_screen.dart`) handles both creating and editing a `Place`, validates required and length rules via `GlobalKey<FormState>`, and returns the saved `Place` on pop:
 
-Locations and building options align with the **IIUM Gombak** campus layout:
+```dart
+final Place? savedPlace = await Navigator.of(context).push<Place>(
+  MaterialPageRoute<Place>(
+    builder: (_) => AddEditPlaceScreen(existingPlace: existing),
+  ),
+);
+```
 
-- **Kulliyyahs & Centres:** KICT, KOE, KAED, EDU, HS, CELPAD, AIKOL, KENMS, IRK
-- **Facilities & Gates:** ICC, Main Audi, Mosque, Library, Admin, OSeM, Clinic, Stadium, Female Sport Complex, Male Sport Complex, Wadi Budi, Workshop, Main Gate, Gate 2, Gate 3
-- **Mahallahs:** Ruqayyah, Maryam, Asiah, Halimah, Aminah, Asma, Hafsa, Salahuddin, Sumayyah, Nusaibah, Safiyyah, Ali, Zubair, Bilal, Siddiq, Faruq, Uthman
+### 4. Place Detail, Favourites & Delete Confirmation
+`PlaceDetailScreen` (`lib/screens/place_detail_screen.dart`) renders full place details alongside `RatingPill`, toggles `isFavourite`, opens edit mode, and prompts an `AlertDialog` before deleting:
+
+```dart
+PlaceDetailScreen(
+  place: place,
+  onToggleFavourite: () => _toggleFavourite(place.id),
+  onEdit: () => _editPlace(place),
+  onDeleteConfirmed: () => _deletePlace(place.id),
+);
+```
+
 ---
 
 ## Project Structure
@@ -148,17 +181,20 @@ campus_places/
 │   ├── models/
 │   │   └── place.dart                    # Place data model + JSON encode/decode helpers
 │   ├── services/
-│   │   └── place_storage_service.dart    # SharedPreferencesAsync persistence & initial seeding
+│   │   └── place_storage_service.dart    # SharedPreferencesAsync persistence & IIUM seed data
 │   ├── widgets/
 │   │   ├── rating_pill.dart              # Reusable star rating badge widget
 │   │   └── rating_pill_preview.dart      # Preview screen for Feature 2
 │   └── screens/
-│       ├── add_edit_place_screen.dart    # Add/Edit form with multi-rule validation
-│       └── add_edit_place_preview.dart   # Preview screen for Feature 3
+│       ├── add_edit_place_screen.dart    # Add/Edit form with IIUM map picker & validation
+│       ├── add_edit_place_preview.dart   # Preview screen for Feature 3
+│       ├── place_detail_screen.dart      # Detail view with favourite toggle, edit & delete dialog
+│       └── place_detail_preview.dart     # Preview screen for Feature 4
 ├── screenshots/
 │   ├── feature1/                         # Feature 1 storage verification screenshots
 │   ├── feature2/                         # Feature 2 RatingPill preview screenshot
-│   └── feature3/                         # Feature 3 Add/Edit form & validation screenshots
+│   ├── feature3/                         # Feature 3 Add/Edit form & validation screenshots
+│   └── feature4/                         # Feature 4 Place Detail & delete dialog screenshots
 ├── pubspec.yaml                          # Project metadata & shared_preferences dependency
 └── README.md                             # Project documentation & progress tracker
 ```
@@ -172,14 +208,14 @@ Progress tracked feature-by-feature across commits:
 ### Core Specification
 - [ ] **Four-Screen Navigation:** Home, Place List, Place Detail, Add/Edit Form, and About connected via `NavigationBar` and `Navigator`
 - [x] **Data Model & State:** `Place` model with 8 fields (`id`, `name`, `category`, `building`, `location`, `rating`, `notes`, `isFavourite`)
-- [ ] **Full CRUD:** Create, Read (grouped list & detail view), Update, and Delete with confirmation dialog
+- [x] **Full CRUD:** Create, Read (detail view), Update, and Delete with confirmation dialog
 - [x] **Persistent Storage:** Data survives full app stop and restart using `shared_preferences`
 - [ ] **Real-Time Search & Category Filter:** Instant filtering by place name, building, notes, and category
 - [x] **Form Validation:** Multi-rule input validation on Add/Edit Place form
 - [x] **Reusable Custom Widget:** `RatingPill` widget shared across list and detail views
 
 ### Chosen Extensions (Group of 4 — 3 Extensions)
-- [ ] **E1 — Favourites + Filter:** Toggle favourites on places and filter saved spots
+- [x] **E1 — Favourites + Filter:** Toggle favourites on places (`PlaceDetailScreen`) and filter saved spots
 - [ ] **E2 — Sort Menu:** Sort campus places by highest rating or alphabetically (A–Z)
 - [ ] **E3 — Stats Card:** Live summary counter of total saved places and favourites on Home screen
 
@@ -202,5 +238,5 @@ Progress tracked feature-by-feature across commits:
 
 - **Course:** CSCI 4311 – Mobile Application Development (Section 1, Semester 1, 2026/2027)
 - **Institution:** Kulliyyah of Information and Communication Technology (KICT), IIUM
-- **Lecturer:** Sir Ahammad Ali Poyilikandiyil
+- **Lecturer:** Mr. Ahammad Ali Poyilikandiyil
 - **License:** Developed for academic coursework at IIUM.
