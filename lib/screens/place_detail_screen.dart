@@ -1,14 +1,28 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+
 import '../models/place.dart';
+import '../services/place_image_service.dart';
+import '../widgets/place_photo_gallery.dart';
 import '../widgets/rating_pill.dart';
 
 /// Displays the full details of a single [Place] along with actions to
-/// toggle favourite status, edit the place, or delete it with confirmation.
-class PlaceDetailScreen extends StatelessWidget {
+/// toggle favourite status, add or remove photos, edit the place, or delete
+/// it with confirmation.
+class PlaceDetailScreen extends StatefulWidget {
   final Place place;
   final VoidCallback onToggleFavourite;
   final VoidCallback onEdit;
   final VoidCallback onDeleteConfirmed;
+
+  /// Saves the place's new list of photo paths. Completes once persisted.
+  final Future<void> Function(List<String> imagePaths) onImagesChanged;
+
+  /// Override for tests; defaults to a real [PlaceImageService].
+  final PlaceImageService? imageService;
 
   const PlaceDetailScreen({
     super.key,
@@ -16,10 +30,129 @@ class PlaceDetailScreen extends StatelessWidget {
     required this.onToggleFavourite,
     required this.onEdit,
     required this.onDeleteConfirmed,
+    required this.onImagesChanged,
+    this.imageService,
   });
 
+  @override
+  State<PlaceDetailScreen> createState() => _PlaceDetailScreenState();
+}
+
+class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
+  late final PlaceImageService _imageService =
+      widget.imageService ?? PlaceImageService();
+
+  bool _isSavingPhoto = false;
+
+  Place get place => widget.place;
+
+  void _showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// Asks whether to use the camera or the gallery, then saves the photo.
+  Future<void> _addPhoto() async {
+    final ImageSource? source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext sheetContext) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ListTile(
+                leading: const Icon(Icons.photo_library_outlined),
+                title: const Text('Choose from Gallery'),
+                onTap: () =>
+                    Navigator.of(sheetContext).pop(ImageSource.gallery),
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_camera_outlined),
+                title: const Text('Take a Photo'),
+                onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+    if (source == null || !mounted) return;
+
+    setState(() => _isSavingPhoto = true);
+    try {
+      final String? savedPath = await _imageService.pickAndSave(source);
+      if (savedPath == null) return; // User cancelled the picker.
+
+      await widget.onImagesChanged(<String>[...place.imagePaths, savedPath]);
+      _showMessage('Photo added.');
+    } on PlatformException catch (error) {
+      _showMessage(_pickerErrorMessage(error, source));
+    } on FileSystemException {
+      _showMessage('Could not save the photo on this device. Please try again.');
+    } catch (_) {
+      _showMessage('Something went wrong while adding the photo.');
+    } finally {
+      if (mounted) setState(() => _isSavingPhoto = false);
+    }
+  }
+
+  String _pickerErrorMessage(PlatformException error, ImageSource source) {
+    switch (error.code) {
+      case 'photo_access_denied':
+        return 'Photo access was denied. Allow it in your phone Settings to add photos.';
+      case 'camera_access_denied':
+        return 'Camera access was denied. Allow it in your phone Settings to take photos.';
+      case 'no_available_camera':
+        return 'No camera is available on this device.';
+      default:
+        return source == ImageSource.camera
+            ? 'Could not open the camera.'
+            : 'Could not open the gallery.';
+    }
+  }
+
+  Future<void> _removePhoto(String relativePath) async {
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: const Text('Remove Photo?'),
+          content: const Text('This photo will be removed from this place.'),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Remove'),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isSavingPhoto = true);
+    try {
+      await widget.onImagesChanged(
+        place.imagePaths.where((String p) => p != relativePath).toList(),
+      );
+      await _imageService.deleteImages(<String>[relativePath]);
+      _showMessage('Photo removed.');
+    } catch (_) {
+      _showMessage('Could not remove the photo. Please try again.');
+    } finally {
+      if (mounted) setState(() => _isSavingPhoto = false);
+    }
+  }
+
   /// Shows a confirmation dialog before permanently deleting the place.
-  Future<void> _confirmDelete(BuildContext context) async {
+  Future<void> _confirmDelete() async {
     final bool? shouldDelete = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) {
@@ -50,8 +183,8 @@ class PlaceDetailScreen extends StatelessWidget {
       },
     );
 
-    if (shouldDelete == true && context.mounted) {
-      onDeleteConfirmed();
+    if (shouldDelete == true && mounted) {
+      widget.onDeleteConfirmed();
       Navigator.of(context).pop();
     }
   }
@@ -69,7 +202,7 @@ class PlaceDetailScreen extends StatelessWidget {
             tooltip: place.isFavourite
                 ? 'Remove from Favourites'
                 : 'Add to Favourites',
-            onPressed: onToggleFavourite,
+            onPressed: widget.onToggleFavourite,
             icon: Icon(
               place.isFavourite
                   ? Icons.favorite_rounded
@@ -80,7 +213,7 @@ class PlaceDetailScreen extends StatelessWidget {
         ],
       ),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,6 +228,37 @@ class PlaceDetailScreen extends StatelessWidget {
                   ),
                   RatingPill(rating: place.rating),
                 ],
+              ),
+              const SizedBox(height: 16),
+
+              // Photos section
+              Row(
+                children: <Widget>[
+                  Icon(Icons.photo_library_outlined,
+                      size: 20, color: colorScheme.primary),
+                  const SizedBox(width: 8),
+                  Text(
+                    place.imagePaths.isEmpty
+                        ? 'Photos'
+                        : 'Photos (${place.imagePaths.length})',
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const Spacer(),
+                  FilledButton.tonalIcon(
+                    onPressed: _isSavingPhoto ? null : _addPhoto,
+                    icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+                    label: const Text('Add Photo'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              PlacePhotoGallery(
+                imagePaths: place.imagePaths,
+                isSaving: _isSavingPhoto,
+                onAddPhoto: _isSavingPhoto ? null : _addPhoto,
+                onRemovePhoto: _isSavingPhoto ? null : _removePhoto,
               ),
               const SizedBox(height: 16),
 
@@ -149,31 +313,35 @@ class PlaceDetailScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const Spacer(),
+            ],
+          ),
+        ),
+      ),
 
-              // Action buttons: Edit & Delete
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: onEdit,
-                      icon: const Icon(Icons.edit_outlined),
-                      label: const Text('Edit'),
-                    ),
+      // Action buttons: Edit & Delete, pinned below the scrollable content
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: widget.onEdit,
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('Edit'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colorScheme.error,
+                    foregroundColor: colorScheme.onError,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: colorScheme.error,
-                        foregroundColor: colorScheme.onError,
-                      ),
-                      onPressed: () => _confirmDelete(context),
-                      icon: const Icon(Icons.delete_outline),
-                      label: const Text('Delete'),
-                    ),
-                  ),
-                ],
+                  onPressed: _confirmDelete,
+                  icon: const Icon(Icons.delete_outline),
+                  label: const Text('Delete'),
+                ),
               ),
             ],
           ),

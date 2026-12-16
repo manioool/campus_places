@@ -11,6 +11,11 @@ class Place {
   final String notes;
   final bool isFavourite;
 
+  /// Photos for this place, stored as paths relative to the app documents
+  /// directory (e.g. `place_images/1734000000000.jpg`). Relative paths keep
+  /// working when iOS moves the app container after an update.
+  final List<String> imagePaths;
+
   const Place({
     required this.id,
     required this.name,
@@ -20,6 +25,7 @@ class Place {
     required this.rating,
     required this.notes,
     this.isFavourite = false,
+    this.imagePaths = const <String>[],
   });
 
   /// Creates a modified copy of this Place (useful when toggling favourites or editing).
@@ -32,6 +38,7 @@ class Place {
     double? rating,
     String? notes,
     bool? isFavourite,
+    List<String>? imagePaths,
   }) {
     return Place(
       id: id ?? this.id,
@@ -42,6 +49,7 @@ class Place {
       rating: rating ?? this.rating,
       notes: notes ?? this.notes,
       isFavourite: isFavourite ?? this.isFavourite,
+      imagePaths: imagePaths ?? this.imagePaths,
     );
   }
 
@@ -56,6 +64,7 @@ class Place {
       'rating': rating,
       'notes': notes,
       'isFavourite': isFavourite,
+      'imagePaths': imagePaths,
     };
   }
 
@@ -70,6 +79,10 @@ class Place {
       rating: (json['rating'] as num?)?.toDouble() ?? 3.0,
       notes: json['notes'] as String? ?? '',
       isFavourite: json['isFavourite'] as bool? ?? false,
+      // Entries saved before photos existed have no 'imagePaths' key.
+      imagePaths: (json['imagePaths'] as List<dynamic>? ?? const <dynamic>[])
+          .whereType<String>()
+          .toList(),
     );
   }
 
