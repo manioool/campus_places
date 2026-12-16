@@ -1,9 +1,15 @@
 # Campus Places
 
+<div align="center">
+  <img src="assets/icon/app_icon.png" width="88" height="88" alt="Campus Places App Icon" />
+  <h1>Campus Places</h1>
+</div>
+
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)
 ![Course](https://img.shields.io/badge/CSCI_4311-Mobile_App_Dev-teal)
 ![Build Status](https://img.shields.io/badge/Stage-Feature_6_Complete-success)
+
 
 **Campus Places** is a Flutter mobile application built for International Islamic University Malaysia (IIUM) students to discover, rate, and organize essential campus spots—from cafes and study lounges to recreation halls—with offline local persistence. No more forgetting which building has power sockets or late-night food; everything stays saved right on your phone.
 
@@ -50,6 +56,13 @@
 > | Home Screen & Stats Card | About Screen & Team Info |
 > | :---: | :---: |
 > | <img src="screenshots/feature6/home_screen_stats.jpg" width="210" alt="Home screen with quick search, Browse All Places, Favourites, and live Campus Places Summary stats card" /> | <img src="screenshots/feature6/about_screen.jpg" width="210" alt="About Campus Places screen displaying course info and Group Emulator members" /> |
+>
+> **Updated UI Preview (Custom App Icon in AppBar & About Screen):**
+>
+> | Home Screen with App Icon | About Screen with App Icon |
+> | :---: | :---: |
+> | <img src="screenshots/updated/home_screen_stats.jpg" width="210" alt="Updated Home screen displaying custom app icon in AppBar and stats card" /> | <img src="screenshots/updated/about_screen.jpg" width="210" alt="Updated About screen displaying custom app icon and Group Emulator details" /> |
+
 
 ---
 
@@ -219,6 +232,9 @@ HomeScreen(
 
 ```text
 campus_places/
+├── assets/
+│   └── icon/
+│       └── app_icon.png    # Custom adaptive launcher icon (1024x1024)
 ├── lib/
 │   ├── main.dart    # Entry point launching MainShellScreen
 │   ├── models/
@@ -240,7 +256,8 @@ campus_places/
 │   ├── feature3/    # Add/Edit form screenshots
 │   ├── feature4/    # Place Detail & delete screenshots
 │   ├── feature5/    # Grouped list, search & sort screenshots
-│   └── feature6/    # Home stats card & About screenshots
+│   └── feature6/    # Home stats card & About 
+│   └── updated/    # Final UI screenshots featuring custom app icon
 ├── pubspec.yaml    # Dependencies (shared_preferences)
 └── README.md    # Project documentation & progress
 ```

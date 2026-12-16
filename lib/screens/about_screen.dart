@@ -33,12 +33,16 @@ class AboutScreen extends StatelessWidget {
                     children: <Widget>[
                       Row(
                         children: <Widget>[
-                          Icon(
-                            Icons.location_on_rounded,
-                            size: 28,
-                            color: colorScheme.primary,
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.asset(
+                              'assets/icon/app_icon.png',
+                              width: 44,
+                              height: 44,
+                              fit: BoxFit.cover,
+                            ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 12),
                           Text(
                             'Campus Places',
                             style: textTheme.titleLarge?.copyWith(
@@ -47,6 +51,7 @@ class AboutScreen extends StatelessWidget {
                           ),
                         ],
                       ),
+
                       const SizedBox(height: 10),
                       const Text(
                         'An offline-ready IIUM Gombak campus directory for saving, rating, filtering, and organizing study areas, cafes, prayer spaces, and recreation spots.',
