@@ -57,11 +57,15 @@
 > | :---: | :---: |
 > | <img src="screenshots/feature6/home_screen_stats.jpg" width="210" alt="Home screen with quick search, Browse All Places, Favourites, and live Campus Places Summary stats card" /> | <img src="screenshots/feature6/about_screen.jpg" width="210" alt="About Campus Places screen displaying course info and Group Emulator members" /> |
 >
-> **Updated UI Preview (Custom App Icon in AppBar & About Screen):**
+> **Updated UI Preview (Custom App Icon, Team Avatars & Member Profile Screen):**
 >
-> | Home Screen with App Icon | About Screen with App Icon |
+> | Home Screen with App Icon | About Screen with Team Avatars |
 > | :---: | :---: |
-> | <img src="screenshots/updated/home_screen_stats.jpg" width="210" alt="Updated Home screen displaying custom app icon in AppBar and stats card" /> | <img src="screenshots/updated/about_screen.jpg" width="210" alt="Updated About screen displaying custom app icon and Group Emulator details" /> |
+> | <img src="screenshots/updated/home_screen_stats.jpg" width="210" alt="Updated Home screen displaying custom app icon in AppBar and stats card" /> | <img src="screenshots/updated/about_team_avatars.jpg" width="210" alt="Updated About screen displaying custom app icon and tappable Group Emulator member cards with photos" /> |
+>
+> | Member Profile Detail Screen |
+> | :---: |
+> | <img src="screenshots/updated/member_profile_screen.jpg" width="210" alt="MemberProfileScreen showing member portrait, matric number, role badge, and key modules built" /> |
 
 
 ---
@@ -91,6 +95,7 @@ flowchart LR
     SHL --> DTL[PlaceDetailScreen]
     SHL --> FRM[AddEditPlaceScreen]
     SHL --> ABT[AboutScreen]
+    ABT -->|Tap Member Card| PRF[MemberProfileScreen]
     LST & DTL -->|Renders Rating| WID[RatingPill Widget]
     SHL -->|Load / Save List<Place>| SVC[PlaceStorageService]
     SVC -->|encodeList / decodeList| MDL[Place Model JSON]
@@ -235,6 +240,11 @@ campus_places/
 ├── assets/
 │   └── icon/
 │       └── app_icon.png    # Custom adaptive launcher icon (1024x1024)
+│   └── team/
+│       ├── umair.jpg                     # Team member portrait (Umair)
+│       ├── aqil.jpg                      # Team member portrait (Aqil)
+│       ├── aiman.jpg                     # Team member portrait (Aiman)
+│       └── zaid.jpg                      # Team member portrait (Zaid)
 ├── lib/
 │   ├── main.dart    # Entry point launching MainShellScreen
 │   ├── models/
@@ -247,6 +257,7 @@ campus_places/
 │       ├── main_shell_screen.dart    # NavigationBar & state coordinator
 │       ├── home_screen.dart    # Search, quick actions & stats card
 │       ├── about_screen.dart    # App & Group Emulator info
+│       ├── member_profile_screen.dart    # Dedicated member portrait
 │       ├── place_list_screen.dart    # Grouped list, filter & sort
 │       ├── place_detail_screen.dart    # Detail view, favourite & delete
 │       └── add_edit_place_screen.dart    # Add/Edit form & validation
