@@ -231,6 +231,8 @@ class _AddEditPlaceScreenState extends State<AddEditPlaceScreen> {
       rating: double.parse(_rating.toStringAsFixed(1)),
       notes: _notesController.text.trim(),
       isFavourite: widget.existingPlace?.isFavourite ?? false,
+      // Photos are managed on the detail screen; keep them when editing.
+      imagePaths: widget.existingPlace?.imagePaths ?? const <String>[],
     );
 
     Navigator.of(context).pop(savedPlace);

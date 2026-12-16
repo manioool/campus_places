@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/place.dart';
+import '../services/place_image_service.dart';
 import '../services/place_storage_service.dart';
 import 'about_screen.dart';
 import 'add_edit_place_screen.dart';
@@ -18,6 +19,7 @@ class MainShellScreen extends StatefulWidget {
 
 class _MainShellScreenState extends State<MainShellScreen> {
   final PlaceStorageService _storage = PlaceStorageService();
+  final PlaceImageService _imageService = PlaceImageService();
 
   List<Place> _places = <Place>[];
   bool _isLoading = true;
@@ -76,6 +78,16 @@ class _MainShellScreenState extends State<MainShellScreen> {
     final List<Place> updated =
         _places.where((Place p) => p.id != target.id).toList();
     await _saveAndRefresh(updated);
+    // Clean up the deleted place's photo files after the list is saved.
+    await _imageService.deleteImages(target.imagePaths);
+  }
+
+  Future<void> _updateImages(int placeId, List<String> imagePaths) async {
+    final List<Place> updated = _places.map((Place p) {
+      if (p.id != placeId) return p;
+      return p.copyWith(imagePaths: imagePaths);
+    }).toList();
+    await _saveAndRefresh(updated);
   }
 
   Future<void> _toggleFavourite(int placeId) async {
@@ -109,6 +121,11 @@ class _MainShellScreenState extends State<MainShellScreen> {
               onDeleteConfirmed: () async {
                 await _deletePlace(current);
               },
+              onImagesChanged: (List<String> imagePaths) async {
+                await _updateImages(current.id, imagePaths);
+                setDetailState(() {});
+              },
+              imageService: _imageService,
             );
           },
         ),
