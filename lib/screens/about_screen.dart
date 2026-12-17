@@ -5,61 +5,61 @@ import 'member_profile_screen.dart';
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
-  static const List<TeamMember> _teamMembers = <TeamMember>[
+    static const List<TeamMember> _teamMembers = <TeamMember>[
     TeamMember(
       fullName: 'Muhammad Umair Asyraaf Bin Samsuri',
       shortName: 'Umair Asyraaf',
       matricNo: '2317901',
-      roleTitle: 'Home Screen & Navigation Lead',
+      roleTitle: 'List, Detail & Navigation',
       imageAsset: 'assets/team/umair.png',
       bio:
-          'Designed the landing dashboard experience, quick search handoff, and multi-screen navigation shell connecting all core tabs.',
+          'Built the places list, detail screen, and bottom navigation between screens.',
       responsibilities: <String>[
-        'HomeScreen layout, quick search bar & action buttons',
-        'Live Campus Places Summary stats card (Extension E3)',
-        'MainShellScreen bottom NavigationBar & state coordination',
+        'Places list grouped by category',
+        'Place detail screen and favourite toggle',
+        'Bottom navigation bar and screen routing',
       ],
     ),
     TeamMember(
       fullName: 'Muhammad Aqil Hakimi Bin Nazari',
       shortName: 'Aqil Hakimi',
       matricNo: '2312477',
-      roleTitle: 'Add / Edit Form & Validation Lead',
+      roleTitle: 'Add Form & Validation',
       imageAsset: 'assets/team/aqil.png',
       bio:
-          'Built the dual-mode Add/Edit Place form with multi-rule validation and an interactive IIUM Gombak campus building picker.',
+          'Built the add place form, validation checks, and IIUM building picker.',
       responsibilities: <String>[
-        'AddEditPlaceScreen form fields & rating slider (1.0–5.0)',
-        'Multi-rule form validation (required & character length rules)',
-        'Searchable IIUM Gombak map bottom-sheet building selector',
+        'Add place form fields and rating slider',
+        'Required and length validation rules',
+        'Searchable IIUM map building picker',
       ],
     ),
     TeamMember(
       fullName: 'Aiman Danial Bin Zainudin',
       shortName: 'Aiman Danial',
       matricNo: '2310765',
-      roleTitle: 'Place List, Grouping & Storage Lead',
+      roleTitle: 'Edit, Delete & Storage',
       imageAsset: 'assets/team/aiman.png',
       bio:
-          'Engineered the category-grouped Place List view, local JSON persistence service, custom branding, and delete confirmation flow.',
+          'Built editing, delete confirmation popups, local saving, and app icon branding.',
       responsibilities: <String>[
-        'Place model JSON serialization & SharedPreferencesAsync persistence',
-        'PlaceListScreen grouped by category with edit & delete confirmation',
-        'Reusable RatingPill widget & custom app icon branding',
+        'Edit place flow and JSON model saving',
+        'Delete confirmation dialog',
+        'Local storage (shared_preferences) and app icon',
       ],
     ),
     TeamMember(
       fullName: 'Zaid Bin Shamsuddin',
       shortName: 'Zaid Shamsuddin',
       matricNo: '2318825',
-      roleTitle: 'Place Detail, Search & Filter Lead',
+      roleTitle: 'Search, Photos & Restart Check',
       imageAsset: 'assets/team/zaid.png',
       bio:
-          'Developed the Place Detail screen, real-time multi-field search filtering, category/favourites chips, and sorting menu.',
+          'Built search, filters, sorting, photo attachments, home stats, and restart testing.',
       responsibilities: <String>[
-        'PlaceDetailScreen info card, Edit/Delete actions & confirmation dialog',
-        'Favourites toggle & Favourites filter chip (Extension E1)',
-        'Real-time search & Highest Rating / A–Z sort menu (Extension E2)',
+        'Search, category/favourites filters, and sort menu',
+        'Photo picker, gallery, and full-screen zoom viewer',
+        'Home stats card, about/profile screens, and restart check',
       ],
     ),
   ];
@@ -138,17 +138,21 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(height: 18),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Text(
-                    'Group Emulator (Topic 12)',
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Group Emulator (Topic 12)',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Text(
-                    'Tap member for details',
-                    style: textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+                  const SizedBox(width: 8),
+                  const Flexible(
+                    child: Text(
+                      'Tap member for details',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
                     ),
                   ),
                 ],
@@ -170,9 +174,8 @@ class AboutScreen extends StatelessWidget {
                       member.fullName,
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
-                    subtitle: Text(
-                      '${member.matricNo} •${member.roleTitle}',
-                    ),
+                    subtitle: Text('${member.matricNo}\n${member.roleTitle}'),
+                    isThreeLine: true,
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => _openMemberProfile(context, member),
                   ),

@@ -91,7 +91,7 @@ class Place {
     return jsonEncode(places.map((Place place) => place.toJson()).toList());
   }
 
-  /// Deserializes a JSON string from storage back into a List<Place>.
+  /// Deserializes a JSON string from storage back into a List(Place);.
   static List<Place> decodeList(String encoded) {
     final List<dynamic> decoded = jsonDecode(encoded) as List<dynamic>;
     return decoded

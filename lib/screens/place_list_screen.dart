@@ -257,7 +257,7 @@ class _PlaceListScreenState extends State<PlaceListScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 scrollDirection: Axis.horizontal,
                 itemCount: _filterCategories.length + 1,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (BuildContext context, int index) {
                   if (index == 0) {
                     return FilterChip(

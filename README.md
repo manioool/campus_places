@@ -1,5 +1,3 @@
-# Campus Places
-
 <div align="center">
   <img src="assets/icon/app_icon.png" width="88" height="88" alt="Campus Places App Icon" />
   <h1>Campus Places</h1>
@@ -8,8 +6,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)
 ![Course](https://img.shields.io/badge/CSCI_4311-Mobile_App_Dev-teal)
-![Build Status](https://img.shields.io/badge/Stage-Feature_6_Complete-success)
-
+![Build Status](https://img.shields.io/badge/Stage-Feature_7_PlacePhotos-success)
 
 **Campus Places** is a Flutter mobile application built for International Islamic University Malaysia (IIUM) students to discover, rate, and organize essential campus spots—from cafes and study lounges to recreation halls—with offline local persistence. No more forgetting which building has power sockets or late-night food; everything stays saved right on your phone.
 
@@ -57,16 +54,17 @@
 > | :---: | :---: |
 > | <img src="screenshots/feature6/home_screen_stats.jpg" width="210" alt="Home screen with quick search, Browse All Places, Favourites, and live Campus Places Summary stats card" /> | <img src="screenshots/feature6/about_screen.jpg" width="210" alt="About Campus Places screen displaying course info and Group Emulator members" /> |
 >
+> **Feature 7 Preview (Place Photos, Gallery & Full-Screen Viewer):**
+>
+> | Place Detail Photos Strip | Gallery / Camera Source Sheet | Full-Screen Photo Viewer |
+> | :---: | :---: | :---: |
+> | <img src="screenshots/feature7/place_detail_photos.jpg" width="195" alt="Place Detail screen showing attached place photos and Add Photo button" /> | <img src="screenshots/feature7/photo_source_picker.jpg" width="195" alt="Bottom sheet offering Choose from Gallery and Take a Photo" /> | <img src="screenshots/feature7/photo_viewer.jpg" width="195" alt="Full-screen swipeable and zoomable photo viewer" /> |
+>
 > **Updated UI Preview (Custom App Icon, Team Avatars & Member Profile Screen):**
 >
-> | Home Screen with App Icon | About Screen with Team Avatars |
-> | :---: | :---: |
-> | <img src="screenshots/updated/home_screen_stats.jpg" width="210" alt="Updated Home screen displaying custom app icon in AppBar and stats card" /> | <img src="screenshots/updated/about_team_avatars.jpg" width="210" alt="Updated About screen displaying custom app icon and tappable Group Emulator member cards with photos" /> |
->
-> | Member Profile Detail Screen |
-> | :---: |
-> | <img src="screenshots/updated/member_profile_screen.jpg" width="210" alt="MemberProfileScreen showing member portrait, matric number, role badge, and key modules built" /> |
-
+> | Home Screen with App Icon | About Screen with Team Avatars | Member Profile Detail Screen |
+> | :---: | :---: | :---: |
+> | <img src="screenshots/updated/home_screen_stats.jpg" width="210" alt="Updated Home screen displaying custom app icon in AppBar and stats card" /> | <img src="screenshots/updated/about_team_avatars.jpg" width="210" alt="Updated About screen displaying custom app icon and tappable Group Emulator member cards with photos" /> | <img src="screenshots/updated/member_profile_screen.jpg" width="210" alt="MemberProfileScreen showing member portrait, matric number, role badge, and key modules built" /> |
 
 ---
 
@@ -97,6 +95,8 @@ flowchart LR
     SHL --> ABT[AboutScreen]
     ABT -->|Tap Member Card| PRF[MemberProfileScreen]
     LST & DTL -->|Renders Rating| WID[RatingPill Widget]
+    DTL -->|Gallery & Viewer| GAL[PlacePhotoGallery]
+    DTL -->|Pick / Save / Delete| IMG[PlaceImageService]
     SHL -->|Load / Save List<Place>| SVC[PlaceStorageService]
     SVC -->|encodeList / decodeList| MDL[Place Model JSON]
     MDL <-->|JSON String| PREFS[(SharedPreferencesAsync)]
@@ -204,6 +204,7 @@ PlaceDetailScreen(
   onToggleFavourite: () => _toggleFavourite(place.id),
   onEdit: () => _editPlace(place),
   onDeleteConfirmed: () => _deletePlace(place.id),
+  onImagesChanged: (paths) => _updateImages(place.id, paths),
 );
 ```
 
@@ -231,6 +232,21 @@ HomeScreen(
 );
 ```
 
+### 7. Place Photos & Gallery
+`PlaceImageService` (`lib/services/place_image_service.dart`) and `PlacePhotoGallery` (`lib/widgets/place_photo_gallery.dart`) let users attach camera or gallery photos to a `Place`, store relative paths under `place_images/` in the app documents directory, and zoom/swipe photos in full screen:
+
+```dart
+final String? savedPath = await PlaceImageService().pickAndSave(
+  ImageSource.gallery,
+);
+
+PlacePhotoGallery(
+  imagePaths: place.imagePaths,
+  onAddPhoto: _addPhoto,
+  onRemovePhoto: _removePhoto,
+);
+```
+
 ---
 
 ## Project Structure
@@ -238,39 +254,44 @@ HomeScreen(
 ```text
 campus_places/
 ├── assets/
-│   └── icon/
-│       └── app_icon.png    # Custom adaptive launcher icon (1024x1024)
+│   ├── icon/
+│   │   └── app_icon.png                  # Custom adaptive launcher icon (1024x1024)
 │   └── team/
 │       ├── umair.jpg                     # Team member portrait (Umair)
 │       ├── aqil.jpg                      # Team member portrait (Aqil)
 │       ├── aiman.jpg                     # Team member portrait (Aiman)
 │       └── zaid.jpg                      # Team member portrait (Zaid)
 ├── lib/
-│   ├── main.dart    # Entry point launching MainShellScreen
+│   ├── main.dart                         # Lightweight app entry point launching MainShellScreen
 │   ├── models/
-│   │   └── place.dart    # Place model & JSON helpers
+│   │   └── place.dart                    # Place data model + imagePaths & JSON helpers
 │   ├── services/
-│   │   └── place_storage_service.dart    # Local persistence & seed data
+│   │   ├── place_storage_service.dart    # SharedPreferencesAsync persistence & IIUM seed data
+│   │   └── place_image_service.dart      # Camera/gallery picker & local photo file manager
 │   ├── widgets/
-│   │   └── rating_pill.dart    # Reusable star rating badge
+│   │   ├── rating_pill.dart              # Reusable star rating badge widget
+│   │   └── place_photo_gallery.dart      # Horizontal photo strip & full-screen zoom viewer
 │   └── screens/
-│       ├── main_shell_screen.dart    # NavigationBar & state coordinator
-│       ├── home_screen.dart    # Search, quick actions & stats card
-│       ├── about_screen.dart    # App & Group Emulator info
-│       ├── member_profile_screen.dart    # Dedicated member portrait
-│       ├── place_list_screen.dart    # Grouped list, filter & sort
-│       ├── place_detail_screen.dart    # Detail view, favourite & delete
-│       └── add_edit_place_screen.dart    # Add/Edit form & validation
+│       ├── main_shell_screen.dart        # Root NavigationBar & persistent state coordinator
+│       ├── home_screen.dart              # Home search, quick actions & live stats card (E3)
+│       ├── about_screen.dart             # App info & tappable Group Emulator team cards
+│       ├── member_profile_screen.dart    # Dedicated member portrait, bio & module contribution screen
+│       ├── place_list_screen.dart        # Grouped list with search, filter, sort & CRUD
+│       ├── place_detail_screen.dart      # Detail view with photos, favourite toggle & delete dialog
+│       └── add_edit_place_screen.dart    # Add/Edit form with IIUM map picker & validation
 ├── screenshots/
-│   ├── feature1/    # Storage persistence screenshots
-│   ├── feature2/    # RatingPill preview screenshot
-│   ├── feature3/    # Add/Edit form screenshots
-│   ├── feature4/    # Place Detail & delete screenshots
-│   ├── feature5/    # Grouped list, search & sort screenshots
-│   └── feature6/    # Home stats card & About 
-│   └── updated/    # Final UI screenshots featuring custom app icon
-├── pubspec.yaml    # Dependencies (shared_preferences)
-└── README.md    # Project documentation & progress
+│   ├── feature1/                         # Feature 1 storage verification screenshots
+│   ├── feature2/                         # Feature 2 RatingPill preview screenshot
+│   ├── feature3/                         # Feature 3 Add/Edit form & validation screenshots
+│   ├── feature4/                         # Feature 4 Place Detail & delete dialog screenshots
+│   ├── feature5/                         # Feature 5 grouped list, search, filter & sort screenshots
+│   ├── feature6/                         # Feature 6 Home stats card & About screen screenshots
+│   ├── feature7/                         # Feature 7 Place photos strip, picker & full-screen viewer
+│   └── updated/                          # Updated UI screenshots (app icon, team avatars & profile screen)
+├── test/
+│   └── widget_test.dart                  # Unit & widget tests for Place imagePaths and photo UI
+├── pubspec.yaml                          # Project metadata, dependencies & asset declarations
+└── README.md                             # Project documentation & progress tracker
 ```
 
 ---
@@ -281,17 +302,18 @@ Progress tracked feature-by-feature across commits:
 
 ### Core Specification
 - [x] **Four-Screen Navigation:** Home, Place List, Place Detail, Add/Edit Form, and About connected via `NavigationBar` and `Navigator`
-- [x] **Data Model & State:** `Place` model with 8 fields (`id`, `name`, `category`, `building`, `location`, `rating`, `notes`, `isFavourite`)
+- [x] **Data Model & State:** `Place` model with 8 core fields + `imagePaths`, full CRUD, and JSON serialization
 - [x] **Full CRUD:** Create, Read (grouped list & detail view), Update, and Delete with confirmation dialog
-- [x] **Persistent Storage:** Data survives full app stop and restart using `shared_preferences`
+- [x] **Persistent Storage:** Data and attached photo files survive full app stop and restart using `shared_preferences` and app documents storage
 - [x] **Real-Time Search & Category Filter:** Instant filtering by place name, building, notes, and category
 - [x] **Form Validation:** Multi-rule input validation on Add/Edit Place form
-- [x] **Reusable Custom Widget:** `RatingPill` widget shared across list and detail views
+- [x] **Reusable Custom Widget:** `RatingPill` and `PlacePhotoGallery` widgets shared cleanly across views
 
-### Chosen Extensions (Group of 4 — 3 Extensions)
+### Chosen Extensions (Group of 4 — 3 Extensions + Photo Attachments)
 - [x] **E1 — Favourites + Filter:** Toggle favourites on places (`PlaceDetailScreen`) and filter saved spots
 - [x] **E2 — Sort Menu:** Sort campus places by highest rating or alphabetically (A–Z)
 - [x] **E3 — Stats Card:** Live summary counter of total saved places and favourites on Home screen
+- [x] **Photo Attachments & Viewer:** Add photos from gallery or camera, view in full-screen zoomable viewer, and remove/clean up files
 
 ---
 
@@ -299,12 +321,12 @@ Progress tracked feature-by-feature across commits:
 
 **Group Name:** Emulator | **Topic:** 12 – Campus Places
 
-| Member Name | Matric No. | Assigned Module / Responsibility |
+| Member Name | Matric No. | Assigned Module |
 | :--- | :--- | :--- |
-| **Muhammad Umair Asyraaf Bin Samsuri** | 2317901 | Home screen, stats dashboard & navigation flow |
-| **Muhammad Aqil Hakimi Bin Nazari** | 2312477 | Add/Edit Place screen, form fields & validation rules |
-| **Aiman Danial Bin Zainudin** | 2310765 | Place List screen, category grouping, tap-to-edit & delete |
-| **Zaid Bin Shamsuddin** | 2318825 | Place Detail screen, favourites toggle & search/filter logic |
+| **Muhammad Umair Asyraaf Bin Samsuri** | 2317901 | Places list, detail screen & navigation |
+| **Muhammad Aqil Hakimi Bin Nazari** | 2312477 | Add place form, validation & IIUM map picker |
+| **Aiman Danial Bin Zainudin** | 2310765 | Edit place, delete confirmation dialog & local storage |
+| **Zaid Bin Shamsuddin** | 2318825 | Search/filter/sort, photos & viewer, home stats, about/profile & restart check |
 
 ---
 

@@ -21,8 +21,8 @@ class TeamMember {
   });
 }
 
-/// Reusable circular avatar that loads [imageAsset] and gracefully falls back
-/// to initials if the image file has not been added yet.
+/// Reusable circular avatar that loads [imageAsset] and falls back to initials
+/// if the image file is missing or fails to decode.
 class MemberAvatar extends StatelessWidget {
   final TeamMember member;
   final double radius;
@@ -57,7 +57,7 @@ class MemberAvatar extends StatelessWidget {
           width: diameter,
           height: diameter,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Center(
+          errorBuilder: (_, _, _) => Center(
             child: Text(
               _initials,
               style: TextStyle(
@@ -97,7 +97,6 @@ class MemberProfileScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              // Portrait header with Hero transition
               Center(
                 child: Hero(
                   tag: 'member_avatar_${member.matricNo}',
@@ -161,8 +160,6 @@ class MemberProfileScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-
-              // Bio & Contribution Card
               Card(
                 elevation: 0,
                 color: colorScheme.surfaceContainerLow,
