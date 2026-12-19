@@ -77,6 +77,7 @@
 - [Core Model, Storage & Widget Usage](#core-model-storage--widget-usage)
 - [Project Structure](#project-structure)
 - [Features & Rubric Checklist](#features--rubric-checklist)
+- [Demo Videos (Unlisted)](#demo-videos-unlisted)
 - [Team Contributions](#team-contributions)
 - [Course & Academic Info](#course--academic-info)
 
@@ -316,6 +317,18 @@ Progress tracked feature-by-feature across commits:
 - [x] **Photo Attachments & Viewer:** Add photos from gallery or camera, view in full-screen zoomable viewer, and remove/clean up files
 
 ---
+
+## Demo Videos (Unlisted)
+
+Each member records their own demo segment as an **Unlisted** YouTube video (~3–4 minutes each, ~15 minutes total):
+
+| Member | Demonstrates | Link |
+| :--- | :--- | :--- |
+| **Muhammad Umair Asyraaf Bin Samsuri** | Place list, detail screen & navigation | `https://youtu.be/3sE7O_K71qI` |
+| **Muhammad Aqil Hakimi Bin Nazari** | Add form, validation & IIUM map picker | `https://youtu.be/JLl4PYojA1o` |
+| **Aiman Danial Bin Zainudin** | Edit place, delete dialog & saved data | `https://youtu.be/3MypikwG9TY` |
+| **Zaid Bin Shamsuddin** | Search/filter/sort, photo viewer, app restart | `https://youtu.be/YI6fB4cyBmY` |
+
 
 ## Team Contributions
 
